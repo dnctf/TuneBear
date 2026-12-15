@@ -22,48 +22,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v4
-
       - name: Install Android platform and NDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-
       - name: Set up Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust/music_core
-
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
-
       - name: Build Rust ARM64 library
-        run: |
-          cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --manifest-path rust/music_core/Cargo.toml --release
-
+        working-directory: rust/music_core
+        run: cargo ndk -t arm64-v8a -o ../../app/src/main/jniLibs build --release
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-
       - name: Run Rust unit tests
         run: cargo test --manifest-path rust/music_core/Cargo.toml
-
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
-
       - name: Verify APK and native ABI
         shell: bash
         run: |
@@ -78,7 +67,6 @@ jobs:
           fi
           echo "APK_SIZE_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_STEP_SUMMARY"
           sha256sum "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
-
       - name: Upload TuneBear ARM64 debug APK
         uses: actions/upload-artifact@v4
         with:

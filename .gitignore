@@ -4,6 +4,8 @@ local.properties
 **/build/
 **/.cxx/
 **/.externalNativeBuild/
+**/jniLibs/
+target/
 .DS_Store
 *.iml
 *.jks

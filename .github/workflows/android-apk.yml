@@ -51,6 +51,8 @@ jobs:
           gradle-version: "8.9"
       - name: Run Rust unit tests
         run: cargo test --manifest-path rust/music_core/Cargo.toml
+      - name: Run Android unit tests
+        run: gradle --no-daemon testDebugUnitTest
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Verify APK and native ABI

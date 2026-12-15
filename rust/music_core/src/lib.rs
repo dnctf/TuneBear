@@ -1,15 +1,15 @@
-use jni::objects::{JClass, JString};
+use jni::objects::JClass;
 use jni::sys::jstring;
 use jni::JNIEnv;
 
-pub const CORE_VERSION: &str = "Rust Music Core 0.1.0";
+pub const CORE_VERSION: &str = "TuneBear Core 0.2.0";
 
 pub fn core_version() -> &'static str {
     CORE_VERSION
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_dnctf_rustmusic_NativeBridge_nativeCoreVersion(
+pub extern "system" fn Java_com_dnctf_tunebear_NativeBridge_nativeCoreVersion(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -25,6 +25,6 @@ mod tests {
 
     #[test]
     fn reports_expected_core_version() {
-        assert_eq!(core_version(), "Rust Music Core 0.1.0");
+        assert_eq!(core_version(), "TuneBear Core 0.2.0");
     }
 }

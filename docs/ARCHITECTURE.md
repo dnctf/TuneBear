@@ -1,11 +1,15 @@
 # Architecture
 
-## Phase 1 boundary
-The Android process loads `libmusic_core.so` and calls one JNI method:
-`NativeBridge.nativeCoreVersion()`. The native library returns a stable version string. This is an integration smoke test, not an audio engine.
+## Current implementation
+- Android/Kotlin: Activity lifecycle, Jetpack Compose UI, Media3 ExoPlayer, MediaSessionService.
+- Rust: small JNI core used to verify the native ARM64 integration.
+- Playback service: owns ExoPlayer and exposes a MediaSession independently of the Activity lifecycle. No media item, source, catalog, or provider is connected yet.
+
+## Phase 2 boundary
+The Android process can create a Media3 player and MediaSession inside `TuneBearPlaybackService`. This establishes the service/session boundary; it is not yet an end-to-end playback feature. A controller connection, media item pipeline, audio focus validation, notification controls, and lifecycle tests remain to be implemented and verified.
 
 ## Ownership
-- Android/Kotlin: Activity lifecycle, UI, permissions, media session/service, audio focus, notifications, SAF, and platform playback integration.
+- Android/Kotlin: Activity lifecycle, permissions, media session/service, audio focus, notifications, SAF, and platform playback integration.
 - Rust: provider-independent domain logic and CPU/data-heavy components where native code provides a measurable benefit.
 - Provider adapters: isolated behind capability-aware interfaces; no provider is selected until API terms and playback/download rights are reviewed.
 
@@ -16,6 +20,6 @@ The Android process loads `libmusic_core.so` and calls one JNI method:
 - `audio_engine`: Rust-side audio processing only if justified; Android Media3 remains the initial output/playback owner.
 - `offline_engine`: entitlement-gated download jobs and integrity metadata.
 - `storage_engine`: migrations and durable metadata/cache index.
-- `music_core`: orchestration and stable FFI surface.
+- `tunebear_core`: orchestration and stable FFI surface.
 
-These modules are planned, not implemented in Phase 1.
+These modules are planned, not implemented.

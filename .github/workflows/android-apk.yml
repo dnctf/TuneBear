@@ -1,17 +1,24 @@
-name: Android ARM64 Debug APK
+name: TuneBear Android ARM64 Debug
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tunebear-android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build and verify ARM64 debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,6 +41,11 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/music_core
+
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
@@ -46,6 +58,9 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path rust/music_core/Cargo.toml
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
@@ -56,7 +71,7 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           unzip -t "$APK"
-          unzip -Z1 "$APK" | grep -Fx "lib/arm64-v8a/libmusic_core.so"
+          unzip -Z1 "$APK" | grep -Fx "lib/arm64-v8a/libtunebear_core.so"
           if unzip -Z1 "$APK" | grep -Eq '^lib/(armeabi-v7a|x86|x86_64)/'; then
             echo "Unexpected non-ARM64 native ABI found"
             exit 1
@@ -64,10 +79,10 @@ jobs:
           echo "APK_SIZE_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_STEP_SUMMARY"
           sha256sum "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload ARM64 debug APK
+      - name: Upload TuneBear ARM64 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: rust-music-debug-arm64
+          name: tunebear-debug-arm64
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

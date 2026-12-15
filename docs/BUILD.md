@@ -6,12 +6,20 @@
 - Android NDK 27.2.12479018
 - Rust stable with `aarch64-linux-android`
 - `cargo-ndk`
+- Gradle 8.9
 
 ## Native
-`cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --manifest-path rust/music_core/Cargo.toml --release`
+```sh
+cargo test --manifest-path rust/music_core/Cargo.toml
+cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --manifest-path rust/music_core/Cargo.toml --release
+```
 
 ## Android
-`gradle --no-daemon assembleDebug`
+```sh
+gradle --no-daemon assembleDebug
+```
 
-## Artifact checks
-The CI workflow checks that the debug APK exists, is a valid ZIP archive, and contains the required native ABI library path `lib/arm64-v8a/libmusic_core.so`. It also prints APK size and SHA-256.
+## CI
+GitHub Actions runs on every branch push, pull requests targeting `main`, and manual dispatch. It builds the Rust ARM64 shared library, runs Rust unit tests, assembles the Android debug APK, verifies that the APK contains `lib/arm64-v8a/libtunebear_core.so`, and uploads `tunebear-debug-arm64` for 14 days.
+
+A successful workflow proves CI compilation and package structure only. It does not prove playback behavior or compatibility on a physical device.

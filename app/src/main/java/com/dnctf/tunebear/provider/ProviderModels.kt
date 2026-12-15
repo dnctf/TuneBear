@@ -7,7 +7,8 @@ data class ProviderCapabilities(
     val playlistWrite: Boolean = false,
     val remotePlaybackControl: Boolean = false,
     val inAppStreaming: Boolean = false,
-    val offlinePlayback: Boolean = false
+    val offlinePlayback: Boolean = false,
+    val externalAppHandoff: Boolean = false
 )
 
 data class MusicTrack(

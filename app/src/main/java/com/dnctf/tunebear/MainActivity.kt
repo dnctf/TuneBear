@@ -58,8 +58,7 @@ private fun TuneBearHome(nativeStatus: String) {
         ) {
             Text("TUNEBEAR", color = accent, fontSize = 13.sp, letterSpacing = 3.sp)
             Spacer(Modifier.height(18.dp))
-            Text("Your music.
-Your space.", fontSize = 42.sp, lineHeight = 47.sp)
+            Text("Your music.\nYour space.", fontSize = 42.sp, lineHeight = 47.sp)
             Spacer(Modifier.height(12.dp))
             Text(
                 "A focused home for your music.",
